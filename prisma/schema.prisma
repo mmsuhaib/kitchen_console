@@ -1,0 +1,104 @@
+// Prisma schema file
+// Docs: https://pris.ly/d/prisma-schema
+//
+// The connection URL (DATABASE_URL) is not set here. Since Prisma ORM 7,
+// it goes in prisma.config.ts under `datasource.url`.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  MANAGER
+  CASHIER
+  KITCHEN
+  FULFILMENT
+}
+
+enum OrderStatus {
+  PENDING
+  ACCEPTED
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum LineStatus {
+  PENDING
+  READY
+}
+
+// Needed for sample credentials, permissions and actor history
+model User {
+  id           Int          @id @default(autoincrement())
+  name         String
+  email        String       @unique
+  passwordHash String
+  role         Role
+  orders       Order[]
+  events       OrderEvent[]
+}
+
+model Category {
+  id    Int        @id @default(autoincrement())
+  name  String     @unique
+  items MenuItem[]
+}
+
+model MenuItem {
+  id          Int         @id @default(autoincrement())
+  name        String
+  price       Decimal     @db.Decimal(10, 2)
+  isAvailable Boolean     @default(true)
+  categoryId  Int
+  category    Category    @relation(fields: [categoryId], references: [id])
+  orderLines  OrderLine[]
+}
+
+model Order {
+  id          Int          @id @default(autoincrement())
+  reference   String       @unique // shown on the receipt
+  requestId   String       @unique // blocks duplicate submits
+  status      OrderStatus  @default(PENDING)
+  total       Decimal      @db.Decimal(10, 2) // calculated by the server
+  createdById Int
+  createdBy   User         @relation(fields: [createdById], references: [id])
+  createdAt   DateTime     @default(now())
+  acceptedAt  DateTime? // kitchen queue is sorted by this
+  completedAt DateTime? // daily report uses this
+  lines       OrderLine[]
+  events      OrderEvent[]
+
+  @@index([status, acceptedAt])
+  @@index([status, completedAt])
+}
+
+model OrderLine {
+  id         Int        @id @default(autoincrement())
+  orderId    Int
+  order      Order      @relation(fields: [orderId], references: [id])
+  menuItemId Int
+  menuItem   MenuItem   @relation(fields: [menuItemId], references: [id])
+  itemName   String // snapshot: copied when the order is created
+  unitPrice  Decimal    @db.Decimal(10, 2) // snapshot: never updated
+  quantity   Int
+  status     LineStatus @default(PENDING)
+}
+
+// One row for every status change: who did it and when
+model OrderEvent {
+  id         Int          @id @default(autoincrement())
+  orderId    Int
+  order      Order        @relation(fields: [orderId], references: [id])
+  actorId    Int
+  actor      User         @relation(fields: [actorId], references: [id])
+  fromStatus OrderStatus? // empty when the order is first created
+  toStatus   OrderStatus
+  createdAt  DateTime     @default(now())
+}
