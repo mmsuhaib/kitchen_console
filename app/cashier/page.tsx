@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import AppHeader from "@/app/_components/AppHeader";
 
 // ----- Shapes of the data the APIs send back -----
 
@@ -220,163 +221,187 @@ export default function CashierPage() {
   // ----- Screen -----
 
   return (
-    <main className="mx-auto grid w-full max-w-5xl flex-1 gap-6 p-6 md:grid-cols-[1fr_22rem]">
-      <section>
-        <h1 className="mb-4 text-2xl font-semibold">Menu</h1>
-
-        {menuError && (
-          <p role="alert" className="mb-4 rounded bg-red-100 p-3 text-red-900">
-            {menuError}{" "}
-            <button type="button" onClick={loadMenu} className="underline">
-              Try again
-            </button>
-          </p>
-        )}
-        {!menu && !menuError && <p>Loading menu...</p>}
-
-        {menu?.map((category) => (
-          <div key={category.id} className="mb-6">
-            <h2 className="mb-2 text-lg font-semibold">{category.name}</h2>
-            <ul className="divide-y divide-gray-200 rounded border border-gray-300">
-              {category.items.map((item) => (
-                <li
-                  key={item.id}
-                  className={`flex items-center justify-between px-3 py-2 ${
-                    item.available ? "" : "bg-gray-100 text-gray-400"
-                  }`}
-                >
-                  <span>
-                    {item.name}
-                    {!item.available && <span className="ml-2 text-xs">(not available)</span>}
-                  </span>
-                  <span className="flex items-center gap-3">
-                    <span>{item.price}</span>
-                    <button
-                      type="button"
-                      onClick={() => addItem(item)}
-                      disabled={!item.available || receipt !== null}
-                      className="rounded bg-black px-3 py-1 text-sm text-white disabled:cursor-not-allowed disabled:bg-gray-300"
-                    >
-                      Add
-                    </button>
-                  </span>
-                </li>
-              ))}
-            </ul>
+    <>
+      <AppHeader />
+      <main className="mx-auto grid w-full max-w-6xl flex-1 items-start gap-6 p-6 lg:grid-cols-[1fr_24rem]">
+        <section>
+          <div className="mb-5">
+            <h1 className="text-2xl font-semibold text-stone-900">New order</h1>
+            <p className="text-sm text-stone-500">Tap an item to add it to the cart.</p>
           </div>
-        ))}
-      </section>
 
-      <aside className="h-fit rounded-lg border border-gray-300 p-4">
-        {receipt ? (
-          <div>
-            <h2 className="mb-1 text-lg font-semibold">Receipt</h2>
-            <p className="text-sm text-gray-600">
-              Order <strong>{receipt.reference}</strong> · {receipt.status}
+          {menuError && (
+            <p role="alert" className="alert alert-error mb-4">
+              {menuError}{" "}
+              <button type="button" onClick={loadMenu} className="font-medium underline">
+                Try again
+              </button>
             </p>
-            <p className="mb-3 text-sm text-gray-600">
-              {new Date(receipt.createdAt).toLocaleString()}
-            </p>
-            <table className="mb-3 w-full text-sm">
-              <tbody>
-                {receipt.lines.map((line) => (
-                  <tr key={line.id}>
-                    <td className="py-1">
-                      {line.itemName} × {line.quantity}
-                      <div className="text-xs text-gray-500">@ {line.unitPrice}</div>
-                    </td>
-                    <td className="py-1 text-right">{line.lineTotal}</td>
-                  </tr>
+          )}
+          {!menu && !menuError && <p className="text-stone-500">Loading menu...</p>}
+
+          {menu?.map((category) => (
+            <div key={category.id} className="mb-8">
+              <h2 className="mb-3 text-sm font-semibold tracking-wide text-stone-500 uppercase">
+                {category.name}
+              </h2>
+              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {category.items.map((item) => (
+                  <li
+                    key={item.id}
+                    className={`card flex flex-col justify-between gap-3 p-4 ${
+                      item.available ? "" : "bg-stone-100 opacity-60 shadow-none"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className={`font-medium ${item.available ? "text-stone-900" : "text-stone-500"}`}>
+                        {item.name}
+                      </span>
+                      {!item.available && <span className="badge bg-stone-200 text-stone-600">Not available</span>}
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-lg font-semibold text-stone-900">₹{item.price}</span>
+                      <button
+                        type="button"
+                        onClick={() => addItem(item)}
+                        disabled={!item.available || receipt !== null}
+                        className="btn btn-primary btn-sm"
+                      >
+                        + Add
+                      </button>
+                    </div>
+                  </li>
                 ))}
-              </tbody>
-            </table>
-            <p className="flex justify-between border-t border-gray-300 pt-2 font-semibold">
-              <span>Total</span>
-              <span>{receipt.total}</span>
-            </p>
-            <p className="mt-2 text-xs text-gray-500">Payment simulated: no real payment was taken.</p>
-            <button
-              type="button"
-              onClick={() => setReceipt(null)}
-              className="mt-4 w-full rounded bg-black px-4 py-2 text-white"
-            >
-              New order
-            </button>
-          </div>
-        ) : (
-          <div>
-            <h2 className="mb-3 text-lg font-semibold">Cart</h2>
+              </ul>
+            </div>
+          ))}
+        </section>
 
-            {cart.lines.length === 0 && <p className="text-sm text-gray-500">Cart is empty.</p>}
-
-            <ul className="mb-3 flex flex-col gap-2">
-              {cart.lines.map((line) => (
-                <li key={line.menuItemId} className="text-sm">
-                  <div className="flex items-center justify-between">
-                    <span className={isUnavailable(line) ? "text-red-700 line-through" : ""}>
-                      {line.name}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => changeQuantity(line.menuItemId, -1)}
-                        disabled={submitting}
-                        aria-label={`One less ${line.name}`}
-                        className="h-7 w-7 rounded border border-gray-400"
-                      >
-                        −
-                      </button>
-                      <span className="w-6 text-center">{line.quantity}</span>
-                      <button
-                        type="button"
-                        onClick={() => changeQuantity(line.menuItemId, 1)}
-                        disabled={submitting || isUnavailable(line) || line.quantity >= MAX_QUANTITY}
-                        aria-label={`One more ${line.name}`}
-                        className="h-7 w-7 rounded border border-gray-400 disabled:opacity-40"
-                      >
-                        +
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => removeLine(line.menuItemId)}
-                        disabled={submitting}
-                        className="ml-1 text-xs text-red-700 underline"
-                      >
-                        Remove
-                      </button>
-                    </span>
-                  </div>
-                  {isUnavailable(line) && (
-                    <p className="text-xs text-red-700">No longer available: please remove it.</p>
-                  )}
-                </li>
-              ))}
-            </ul>
-
-            {cart.lines.length > 0 && (
-              <p className="mb-3 flex justify-between border-t border-gray-300 pt-2 text-sm">
-                <span>Estimate (final total comes from the server)</span>
-                <span>{formatCents(estimateCents)}</span>
+        <aside className="card sticky top-20 p-5">
+          {receipt ? (
+            <div>
+              <div className="mb-4 text-center">
+                <span className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-lg text-emerald-700">
+                  ✓
+                </span>
+                <h2 className="text-lg font-semibold text-stone-900">Order placed</h2>
+                <p className="text-2xl font-bold tracking-wide text-orange-600">{receipt.reference}</p>
+                <p className="text-xs text-stone-500">
+                  {new Date(receipt.createdAt).toLocaleString()} ·{" "}
+                  <span className="badge bg-amber-100 text-amber-800">{receipt.status}</span>
+                </p>
+              </div>
+              <table className="mb-3 w-full border-t border-dashed border-stone-300 text-sm">
+                <tbody>
+                  {receipt.lines.map((line) => (
+                    <tr key={line.id}>
+                      <td className="py-2">
+                        {line.itemName} × {line.quantity}
+                        <div className="text-xs text-stone-500">@ ₹{line.unitPrice}</div>
+                      </td>
+                      <td className="py-2 text-right">₹{line.lineTotal}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="flex justify-between border-t border-dashed border-stone-300 pt-3 text-lg font-semibold">
+                <span>Total</span>
+                <span>₹{receipt.total}</span>
               </p>
-            )}
+              <p className="mt-2 text-center text-xs text-stone-500">Payment simulated: no real payment was taken.</p>
+              <button type="button" onClick={() => setReceipt(null)} className="btn btn-dark mt-5 w-full py-2.5">
+                New order
+              </button>
+            </div>
+          ) : (
+            <div>
+              <h2 className="mb-4 flex items-center justify-between text-lg font-semibold text-stone-900">
+                Cart
+                {cart.lines.length > 0 && (
+                  <span className="badge bg-orange-100 text-orange-800">
+                    {cart.lines.reduce((sum, line) => sum + line.quantity, 0)} items
+                  </span>
+                )}
+              </h2>
 
-            {error && (
-              <p role="alert" className="mb-3 rounded bg-red-100 p-2 text-sm text-red-900">
-                {error}
-              </p>
-            )}
+              {cart.lines.length === 0 && (
+                <p className="rounded-xl border border-dashed border-stone-300 p-6 text-center text-sm text-stone-500">
+                  Cart is empty.
+                </p>
+              )}
 
-            <button
-              type="button"
-              onClick={placeOrder}
-              disabled={submitting || cart.lines.length === 0 || hasUnavailable}
-              className="w-full rounded bg-black px-4 py-2 text-white disabled:cursor-not-allowed disabled:bg-gray-300"
-            >
-              {submitting ? "Placing order..." : canRetry ? "Retry" : "Place order"}
-            </button>
-          </div>
-        )}
-      </aside>
-    </main>
+              <ul className="mb-4 flex flex-col divide-y divide-stone-100">
+                {cart.lines.map((line) => (
+                  <li key={line.menuItemId} className="py-2.5 text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={isUnavailable(line) ? "text-red-700 line-through" : "font-medium"}>
+                        {line.name}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => changeQuantity(line.menuItemId, -1)}
+                          disabled={submitting}
+                          aria-label={`One less ${line.name}`}
+                          className="btn btn-ghost h-7 w-7 p-0"
+                        >
+                          −
+                        </button>
+                        <span className="w-7 text-center font-semibold">{line.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => changeQuantity(line.menuItemId, 1)}
+                          disabled={submitting || isUnavailable(line) || line.quantity >= MAX_QUANTITY}
+                          aria-label={`One more ${line.name}`}
+                          className="btn btn-ghost h-7 w-7 p-0"
+                        >
+                          +
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeLine(line.menuItemId)}
+                          disabled={submitting}
+                          className="ml-1 text-xs text-stone-400 hover:text-red-600"
+                        >
+                          Remove
+                        </button>
+                      </span>
+                    </div>
+                    {isUnavailable(line) && (
+                      <p className="mt-1 text-xs text-red-700">No longer available: please remove it.</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+
+              {cart.lines.length > 0 && (
+                <div className="mb-4 rounded-xl bg-stone-50 p-3">
+                  <p className="flex justify-between text-base font-semibold">
+                    <span>Estimate</span>
+                    <span>₹{formatCents(estimateCents)}</span>
+                  </p>
+                  <p className="text-xs text-stone-500">The final total comes from the server.</p>
+                </div>
+              )}
+
+              {error && (
+                <p role="alert" className="alert alert-error mb-4">
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="button"
+                onClick={placeOrder}
+                disabled={submitting || cart.lines.length === 0 || hasUnavailable}
+                className="btn btn-primary w-full py-3 text-base"
+              >
+                {submitting ? "Placing order..." : canRetry ? "Retry" : "Place order"}
+              </button>
+            </div>
+          )}
+        </aside>
+      </main>
+    </>
   );
 }

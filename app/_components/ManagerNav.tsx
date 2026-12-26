@@ -10,14 +10,18 @@ const LINKS = [
 
 export default function ManagerNav({ current }: { current: string }) {
   return (
-    <nav className="mb-4 flex gap-4 border-b border-gray-300 pb-2 text-sm">
+    <nav className="flex gap-1 rounded-xl bg-stone-100 p-1 text-sm">
       {LINKS.map((link) =>
         link.href === current ? (
-          <span key={link.href} className="font-semibold underline">
+          <span key={link.href} className="rounded-lg bg-white px-3 py-1.5 font-medium text-stone-900 shadow-sm">
             {link.label}
           </span>
         ) : (
-          <Link key={link.href} href={link.href} className="text-blue-700 hover:underline">
+          <Link
+            key={link.href}
+            href={link.href}
+            className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-white/70 hover:text-stone-900"
+          >
             {link.label}
           </Link>
         ),

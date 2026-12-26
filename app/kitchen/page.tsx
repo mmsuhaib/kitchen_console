@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BUSINESS_TIME_ZONE } from "@/lib/business-time";
 import ManagerNav from "@/app/_components/ManagerNav";
+import AppHeader from "@/app/_components/AppHeader";
 
 // ----- Shapes of the data the APIs send back -----
 
@@ -157,6 +158,16 @@ export default function KitchenPage() {
   const allOrders = queue ? [...queue.notAccepted, ...queue.accepted] : [];
   const longestWait = Math.max(0, ...allOrders.map((order) => order.waitingMinutes ?? 0));
 
+  // Colour of each status badge (display only).
+  const STATUS_STYLE: Record<OrderStatus, string> = {
+    PENDING: "bg-amber-100 text-amber-800",
+    ACCEPTED: "bg-sky-100 text-sky-800",
+    PREPARING: "bg-violet-100 text-violet-800",
+    READY: "bg-emerald-100 text-emerald-800",
+    COMPLETED: "bg-stone-200 text-stone-700",
+    CANCELLED: "bg-red-100 text-red-700",
+  };
+
   // ----- One order card -----
   // A plain function (not a component defined here), so React keeps each card
   // between refreshes and an open History panel stays open.
@@ -165,52 +176,57 @@ export default function KitchenPage() {
     const isLongest = order.waitingMinutes !== null && order.waitingMinutes > 0 && order.waitingMinutes === longestWait;
     const allLinesReady = order.lines.every((line) => line.status === "READY");
     const role = user!.role;
-    const button = "rounded px-3 py-1 text-sm text-white disabled:cursor-not-allowed disabled:bg-gray-300";
+    const readyCount = order.lines.filter((line) => line.status === "READY").length;
 
     return (
-      <li key={order.id} className={`rounded-lg border p-3 ${isLongest ? "border-red-500 bg-red-50" : "border-gray-300"}`}>
-        <div className="mb-2 flex items-center justify-between">
-          <span className="font-semibold">{order.reference}</span>
-          <span className="rounded bg-gray-200 px-2 py-0.5 text-xs text-black">{order.status}</span>
+      <li key={order.id} className={`card p-4 ${isLongest ? "bg-red-50/60 ring-2 ring-red-400" : ""}`}>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <span className="text-lg font-bold tracking-wide text-stone-900">{order.reference}</span>
+          <span className={`badge ${STATUS_STYLE[order.status]}`}>{order.status}</span>
         </div>
         {order.waitingMinutes !== null && (
-          <p className={`mb-2 text-sm ${isLongest ? "font-semibold text-red-700" : "text-gray-600"}`}>
-            {isLongest && "Longest wait · "}waiting {order.waitingMinutes} min
+          <p className={`mb-3 text-sm ${isLongest ? "font-semibold text-red-700" : "text-stone-500"}`}>
+            ⏱ {isLongest && "Longest wait · "}waiting {order.waitingMinutes} min
           </p>
         )}
 
-        <ul className="mb-3 flex flex-col gap-1 text-sm">
+        <ul className="mb-4 flex flex-col divide-y divide-stone-100 rounded-xl bg-stone-50 px-3 text-sm">
           {order.lines.map((line) => (
-            <li key={line.id} className="flex items-center justify-between">
+            <li key={line.id} className="flex items-center justify-between gap-2 py-2">
               <span>
-                {line.quantity} × {line.itemName}
+                <span className="font-semibold">{line.quantity} ×</span> {line.itemName}
               </span>
               {line.status === "READY" ? (
-                <span className="text-xs font-semibold text-green-700">READY</span>
+                <span className="badge bg-emerald-100 text-emerald-800">✓ READY</span>
               ) : role === "KITCHEN" && order.status === "PREPARING" ? (
                 <button
                   type="button"
                   onClick={() => markLineReady(order, line)}
                   disabled={busy !== null}
-                  className={`${button} bg-green-700`}
+                  className="btn btn-success btn-sm"
                 >
                   Mark ready
                 </button>
               ) : (
-                <span className="text-xs text-gray-500">pending</span>
+                <span className="badge bg-stone-200 text-stone-600">pending</span>
               )}
             </li>
           ))}
         </ul>
+        {order.status === "PREPARING" && (
+          <p className="mb-3 text-xs text-stone-500">
+            {readyCount} of {order.lines.length} lines ready
+          </p>
+        )}
 
         <div className="flex flex-wrap gap-2">
           {role === "KITCHEN" && order.status === "PENDING" && (
-            <button type="button" onClick={() => changeStatus(order, "ACCEPTED")} disabled={busy !== null} className={`${button} bg-black`}>
+            <button type="button" onClick={() => changeStatus(order, "ACCEPTED")} disabled={busy !== null} className="btn btn-primary">
               Accept
             </button>
           )}
           {role === "KITCHEN" && order.status === "ACCEPTED" && (
-            <button type="button" onClick={() => changeStatus(order, "PREPARING")} disabled={busy !== null} className={`${button} bg-black`}>
+            <button type="button" onClick={() => changeStatus(order, "PREPARING")} disabled={busy !== null} className="btn btn-primary">
               Start preparing
             </button>
           )}
@@ -220,32 +236,36 @@ export default function KitchenPage() {
               onClick={() => changeStatus(order, "READY")}
               disabled={busy !== null || !allLinesReady}
               title={allLinesReady ? undefined : "Mark every line ready first"}
-              className={`${button} bg-black`}
+              className="btn btn-dark"
             >
               Order ready
             </button>
           )}
           {role === "FULFILMENT" && order.status === "READY" && (
-            <button type="button" onClick={() => changeStatus(order, "COMPLETED")} disabled={busy !== null} className={`${button} bg-blue-700`}>
+            <button type="button" onClick={() => changeStatus(order, "COMPLETED")} disabled={busy !== null} className="btn btn-info">
               Complete
             </button>
           )}
           {role === "MANAGER" && (order.status === "PENDING" || order.status === "ACCEPTED") && (
-            <button type="button" onClick={() => changeStatus(order, "CANCELLED")} disabled={busy !== null} className={`${button} bg-red-700`}>
+            <button type="button" onClick={() => changeStatus(order, "CANCELLED")} disabled={busy !== null} className="btn btn-danger">
               Cancel
             </button>
           )}
         </div>
 
-        <details className="mt-3 text-xs text-gray-600">
-          <summary className="cursor-pointer">History</summary>
-          <ul className="mt-1 flex flex-col gap-0.5">
+        <details className="mt-4 border-t border-stone-100 pt-3 text-xs text-stone-600">
+          <summary className="cursor-pointer font-medium text-stone-500 hover:text-stone-900">History</summary>
+          <ol className="mt-2 flex flex-col gap-1.5 border-l-2 border-orange-200 pl-3">
             {order.history.map((entry, index) => (
               <li key={index}>
-                {formatTime(entry.at)} · {entry.from ?? "new"} → {entry.to} · {entry.by.name} ({entry.by.role})
+                <span className="text-stone-400">{formatTime(entry.at)}</span> ·{" "}
+                <span className="font-medium text-stone-800">
+                  {entry.from ?? "new"} → {entry.to}
+                </span>{" "}
+                · {entry.by.name} ({entry.by.role})
               </li>
             ))}
-          </ul>
+          </ol>
         </details>
       </li>
     );
@@ -254,85 +274,89 @@ export default function KitchenPage() {
   // ----- Screen -----
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 p-6">
-      {user.role === "MANAGER" && <ManagerNav current="/kitchen" />}
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Kitchen queue</h1>
-          <p className="text-sm text-gray-600">
-            Signed in as {user.name} ({user.role}) · times in {BUSINESS_TIME_ZONE} · refreshes every 10 s
+    <>
+      <AppHeader user={user} nav={user.role === "MANAGER" ? <ManagerNav current="/kitchen" /> : undefined} />
+      <main className="mx-auto w-full max-w-6xl flex-1 p-6">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold text-stone-900">Kitchen queue</h1>
+            <p className="text-sm text-stone-500">
+              Times in {BUSINESS_TIME_ZONE} · refreshes every 10 s
+            </p>
+          </div>
+          <div className="card flex flex-wrap items-end gap-3 p-3">
+            <label className="field-label">
+              Status
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="input normal-case tracking-normal"
+              >
+                <option value="">All active</option>
+                {STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field-label">
+              Date (placed on)
+              <input
+                type="date"
+                value={dateFilter}
+                onChange={(e) => setDateFilter(e.target.value)}
+                className="input normal-case tracking-normal"
+              />
+            </label>
+            {(statusFilter || dateFilter) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter("");
+                  setDateFilter("");
+                }}
+                className="btn btn-ghost"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+        </div>
+
+        {actionError && (
+          <p role="alert" className="alert alert-error mb-4">
+            {actionError}
           </p>
-        </div>
-        <div className="flex flex-wrap items-end gap-3 text-sm">
-          <label className="flex flex-col gap-1">
-            Status
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded border border-gray-400 px-2 py-1 text-black"
-            >
-              <option value="">All active</option>
-              {STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            Date (placed on)
-            <input
-              type="date"
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
-              className="rounded border border-gray-400 px-2 py-1 text-black"
-            />
-          </label>
-          {(statusFilter || dateFilter) && (
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter("");
-                setDateFilter("");
-              }}
-              className="underline"
-            >
-              Clear filters
-            </button>
-          )}
-        </div>
-      </div>
+        )}
+        {loadError && (
+          <p role="alert" className="alert alert-warning mb-4">
+            {loadError}
+          </p>
+        )}
+        {!queue && !loadError && <p className="text-stone-500">Loading queue...</p>}
 
-      {actionError && (
-        <p role="alert" className="mb-4 rounded bg-red-100 p-3 text-red-900">
-          {actionError}
-        </p>
-      )}
-      {loadError && (
-        <p role="alert" className="mb-4 rounded bg-yellow-100 p-3 text-yellow-900">
-          {loadError}
-        </p>
-      )}
-      {!queue && !loadError && <p>Loading queue...</p>}
-
-      {queue && (
-        <div className="grid gap-6 md:grid-cols-2">
-          <section>
-            <h2 className="mb-2 text-lg font-semibold">New (not accepted yet) · {queue.notAccepted.length}</h2>
-            {queue.notAccepted.length === 0 && <p className="text-sm text-gray-500">Nothing here.</p>}
-            <ul className="flex flex-col gap-3">
-              {queue.notAccepted.map(renderOrderCard)}
-            </ul>
-          </section>
-          <section>
-            <h2 className="mb-2 text-lg font-semibold">In kitchen (by acceptance time) · {queue.accepted.length}</h2>
-            {queue.accepted.length === 0 && <p className="text-sm text-gray-500">Nothing here.</p>}
-            <ul className="flex flex-col gap-3">
-              {queue.accepted.map(renderOrderCard)}
-            </ul>
-          </section>
-        </div>
-      )}
-    </main>
+        {queue && (
+          <div className="grid gap-6 md:grid-cols-2">
+            <section className="rounded-2xl bg-amber-50/60 p-4 ring-1 ring-amber-100">
+              <h2 className="mb-3 flex items-center justify-between font-semibold text-stone-900">
+                New (not accepted yet)
+                <span className="badge bg-amber-200 text-amber-900">{queue.notAccepted.length}</span>
+              </h2>
+              {queue.notAccepted.length === 0 && <p className="py-6 text-center text-sm text-stone-400">Nothing here.</p>}
+              <ul className="flex flex-col gap-3">{queue.notAccepted.map(renderOrderCard)}</ul>
+            </section>
+            <section className="rounded-2xl bg-violet-50/50 p-4 ring-1 ring-violet-100">
+              <h2 className="mb-3 flex items-center justify-between font-semibold text-stone-900">
+                In kitchen (by acceptance time)
+                <span className="badge bg-violet-200 text-violet-900">{queue.accepted.length}</span>
+              </h2>
+              {queue.accepted.length === 0 && <p className="py-6 text-center text-sm text-stone-400">Nothing here.</p>}
+              <ul className="flex flex-col gap-3">{queue.accepted.map(renderOrderCard)}</ul>
+            </section>
+          </div>
+        )}
+      </main>
+    </>
   );
 }

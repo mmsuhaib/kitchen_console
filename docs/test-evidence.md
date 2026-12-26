@@ -57,9 +57,9 @@ author; repeat them after `npx prisma db seed` and signing in again.
 
 | Test ID | Preconditions | Action | Expected result | Actual result | Pass/Fail |
 |---|---|---|---|---|---|
-| UI-01 | Signed out | Open http://localhost:3000 | Redirects to /login | As expected | Pass |
+| UI-01 | Signed out | Open http://localhost:3000 | Redirects to /login | HTTP check only (307 → /login); not yet opened in a browser | Not tested yet |
 | UI-02 | Seeded users | Sign in as each role | Cashier → /cashier; kitchen, fulfilment, manager → /kitchen | As expected | Pass |
-| UI-03 | Cashier screen | Look at Veg Pasta | Greyed out, "(not available)", Add disabled | As expected | Pass |
+| UI-03 | Cashier screen | Look at Veg Pasta | Greyed out with a "Not available" badge, Add disabled | As expected | Pass |
 | UI-04 | Cashier screen | Add 2 Chicken Rice + 1 Beef Burger, place order | Receipt shows reference, lines, total 500.00, "Payment simulated" | As expected | Pass |
 | UI-05 | Items in cart | Refresh the page | Cart is still there | As expected | Pass |
 | UI-06 | Items in cart | Double-click Place order quickly | One receipt; one order in the database | As expected | Pass |
@@ -69,9 +69,14 @@ author; repeat them after `npx prisma db seed` and signing in again.
 | UI-10 | Kitchen screen | Open History, wait for a refresh | History shows time, from → to, actor and stays open | As expected | Pass |
 | UI-11 | Signed in as fulfilment / manager | Look at the cards | Fulfilment sees only Complete on READY; manager sees Cancel only on PENDING/ACCEPTED | As expected | Pass |
 | UI-12 | Signed in as kitchen | Open /manager/reports | Redirected to /kitchen | As expected | Pass |
-| UI-13 | Manager menu screen | Change a price to -5 and save | Server error shown, draft kept | As expected | Pass |
+| UI-13 | Manager menu screen | Add item "Ice Cream" with price -5 | Server's price error shown, nothing added | As expected | Pass |
 | UI-14 | Manager menu screen | Change Chicken Rice to 170 after an order was placed | Old order still 500.00 in kitchen queue/report; new order 540.00 | As expected | Pass |
 | UI-15 | Manager reports | Complete an order, cancel another, refresh | Revenue includes the completed order only; note lists the cancelled one as not included | As expected | Pass |
+| UI-16 | Kitchen screen, some completed orders | Status filter → COMPLETED | Only completed orders listed | As expected | Pass |
+| UI-17 | Manager reports | Change the date to yesterday | 0 completed, 0.00 revenue | As expected | Pass |
+| UI-18 | Kitchen screen | Date filter → today, then another day | Only orders created on that business day | Not tested yet (date filter checked through the API by hand only) | Not tested yet |
+| UI-19 | Kitchen screen, two or more waiting orders | Look at the waiting times | Longest-waiting order highlighted in red | Not tested yet | Not tested yet |
+| UI-20 | Manager menu screen | Change an existing item's price to -5 and save | Server's price error shown, old price kept | Not tested yet | Not tested yet |
 
 ## Static checks
 
@@ -82,5 +87,6 @@ author; repeat them after `npx prisma db seed` and signing in again.
 
 ## Failed or unfinished tests
 
-None at the last recorded run. There is no automated UI test suite (see README, Known limitations);
+No failures at the last recorded run. The rows marked "Not tested yet" above have not been checked
+by hand yet. There is no automated UI test suite (see README, Known limitations);
 UI behaviour is covered by the manual checks above.

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import ManagerNav from "@/app/_components/ManagerNav";
+import AppHeader from "@/app/_components/AppHeader";
 import { BUSINESS_TIME_ZONE, businessDateOf } from "@/lib/business-time";
 
 // ----- Shape of the report the API sends back -----
@@ -97,99 +98,104 @@ export default function ManagerReportsPage() {
 
   if (!user) return null; // deciding where to send the user
 
-  const box = "rounded-lg border border-gray-300 p-4";
-
   // ----- Screen -----
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 p-6">
-      <ManagerNav current="/manager/reports" />
-
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Daily report</h1>
-          <p className="text-sm text-gray-600">
-            Business day in {BUSINESS_TIME_ZONE}. Orders count on the day they were completed.
-          </p>
-        </div>
-        <div className="flex items-end gap-2 text-sm">
-          <label className="flex flex-col gap-1">
-            Date
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="rounded border border-gray-400 px-2 py-1 text-black"
-            />
-          </label>
-          <button type="button" onClick={loadReport} disabled={loading || !date} className="underline disabled:opacity-50">
-            Refresh
-          </button>
-        </div>
-      </div>
-
-      {!date && <p className="mb-4 text-sm text-gray-600">Pick a date to see its report.</p>}
-      {error && (
-        <p role="alert" className="mb-4 rounded bg-red-100 p-3 text-red-900">
-          {error}
-        </p>
-      )}
-      {loading && !report && <p>Loading report...</p>}
-
-      {report && (
-        <>
-          <div className="mb-6 grid grid-cols-2 gap-4">
-            <div className={box}>
-              <p className="text-sm text-gray-600">Completed orders</p>
-              <p className="text-3xl font-semibold">{report.completedCount}</p>
-            </div>
-            <div className={box}>
-              <p className="text-sm text-gray-600">Revenue</p>
-              <p className="text-3xl font-semibold">{report.revenue}</p>
-            </div>
+    <>
+      <AppHeader user={user} nav={<ManagerNav current="/manager/reports" />} />
+      <main className="mx-auto w-full max-w-3xl flex-1 p-6">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold text-stone-900">Daily report</h1>
+            <p className="text-sm text-stone-500">
+              Business day in {BUSINESS_TIME_ZONE}. Orders count on the day they were completed.
+            </p>
           </div>
+          <div className="flex items-end gap-2">
+            <label className="field-label">
+              Date
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="input normal-case tracking-normal"
+              />
+            </label>
+            <button type="button" onClick={loadReport} disabled={loading || !date} className="btn btn-ghost">
+              ↻ Refresh
+            </button>
+          </div>
+        </div>
 
-          <h2 className="mb-2 text-lg font-semibold">Completed orders (stored order totals)</h2>
-          {report.completedOrders.length === 0 ? (
-            <p className="mb-4 text-sm text-gray-500">No orders were completed on {report.date}.</p>
-          ) : (
-            <table className="mb-4 w-full text-sm">
-              <thead>
-                <tr className="border-b border-gray-300 text-left text-gray-600">
-                  <th className="py-1">Order</th>
-                  <th className="py-1">Completed at</th>
-                  <th className="py-1 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {report.completedOrders.map((order) => (
-                  <tr key={order.id} className="border-b border-gray-100">
-                    <td className="py-1">{order.reference}</td>
-                    <td className="py-1">{formatTime(order.completedAt)}</td>
-                    <td className="py-1 text-right">{order.total}</td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr className="font-semibold">
-                  <td className="pt-2" colSpan={2}>
-                    Total ({report.completedCount} orders)
-                  </td>
-                  <td className="pt-2 text-right">{report.revenue}</td>
-                </tr>
-              </tfoot>
-            </table>
-          )}
-
-          <p className="rounded bg-gray-100 p-3 text-sm text-gray-700">
-            {report.notIncludedInRevenue.cancelledCount === 0
-              ? "No orders were cancelled on this day."
-              : `${report.notIncludedInRevenue.cancelledCount} cancelled order${
-                  report.notIncludedInRevenue.cancelledCount === 1 ? "" : "s"
-                } (${report.notIncludedInRevenue.cancelledValue}) not included in revenue.`}
+        {!date && <p className="alert alert-info mb-4">Pick a date to see its report.</p>}
+        {error && (
+          <p role="alert" className="alert alert-error mb-4">
+            {error}
           </p>
-        </>
-      )}
-    </main>
+        )}
+        {loading && !report && <p className="text-stone-500">Loading report...</p>}
+
+        {report && (
+          <>
+            <div className="mb-6 grid grid-cols-2 gap-4">
+              <div className="card p-5">
+                <p className="text-sm font-medium text-stone-500">Completed orders</p>
+                <p className="mt-1 text-4xl font-bold text-stone-900">{report.completedCount}</p>
+              </div>
+              <div className="card bg-gradient-to-br from-orange-500 to-orange-600 p-5 ring-0">
+                <p className="text-sm font-medium text-orange-100">Revenue</p>
+                <p className="mt-1 text-4xl font-bold text-white">₹{report.revenue}</p>
+              </div>
+            </div>
+
+            <h2 className="mb-3 text-sm font-semibold tracking-wide text-stone-500 uppercase">
+              Completed orders (stored order totals)
+            </h2>
+            {report.completedOrders.length === 0 ? (
+              <p className="mb-4 rounded-xl border border-dashed border-stone-300 p-6 text-center text-sm text-stone-500">
+                No orders were completed on {report.date}.
+              </p>
+            ) : (
+              <div className="card mb-4 overflow-hidden">
+                <table className="w-full text-sm">
+                  <thead className="bg-stone-50">
+                    <tr className="text-left text-xs tracking-wide text-stone-500 uppercase">
+                      <th className="px-4 py-2.5 font-medium">Order</th>
+                      <th className="px-4 py-2.5 font-medium">Completed at</th>
+                      <th className="px-4 py-2.5 text-right font-medium">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {report.completedOrders.map((order) => (
+                      <tr key={order.id}>
+                        <td className="px-4 py-2.5 font-medium">{order.reference}</td>
+                        <td className="px-4 py-2.5 text-stone-600">{formatTime(order.completedAt)}</td>
+                        <td className="px-4 py-2.5 text-right">₹{order.total}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="border-t border-stone-200 bg-stone-50">
+                    <tr className="font-semibold">
+                      <td className="px-4 py-3" colSpan={2}>
+                        Total ({report.completedCount} orders)
+                      </td>
+                      <td className="px-4 py-3 text-right">₹{report.revenue}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            )}
+
+            <p className="alert alert-info">
+              {report.notIncludedInRevenue.cancelledCount === 0
+                ? "No orders were cancelled on this day."
+                : `${report.notIncludedInRevenue.cancelledCount} cancelled order${
+                    report.notIncludedInRevenue.cancelledCount === 1 ? "" : "s"
+                  } (₹${report.notIncludedInRevenue.cancelledValue}) not included in revenue.`}
+            </p>
+          </>
+        )}
+      </main>
+    </>
   );
 }

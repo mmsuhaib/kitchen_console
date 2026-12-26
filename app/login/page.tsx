@@ -51,54 +51,61 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center p-6">
-      <div className="w-full max-w-sm rounded-lg border border-gray-300 p-6">
-        <h1 className="mb-4 text-xl font-semibold">Kitchen Console login</h1>
+    <main className="flex flex-1 items-center justify-center bg-gradient-to-br from-orange-50 via-stone-50 to-amber-50 p-6">
+      <div className="w-full max-w-sm">
+        <div className="mb-6 flex flex-col items-center gap-3 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-600 text-3xl text-white shadow-lg shadow-orange-200">
+            🍳
+          </span>
+          <div>
+            <h1 className="text-2xl font-semibold text-stone-900">Kitchen Console</h1>
+            <p className="text-sm text-stone-500">Sign in to take, cook and complete orders</p>
+          </div>
+        </div>
 
-        {user ? (
-          <p className="rounded bg-green-100 p-3 text-green-900">
-            Signed in as <strong>{user.name}</strong> ({user.role}).
-          </p>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1 text-sm">
-              Email
-              <input
-                type="email"
-                required
-                autoComplete="username"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="rounded border border-gray-400 px-3 py-2 text-base text-black"
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              Password
-              <input
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="rounded border border-gray-400 px-3 py-2 text-base text-black"
-              />
-            </label>
+        <div className="card p-6">
+          {user ? (
+            <p className="alert alert-success">
+              Signed in as <strong>{user.name}</strong> ({user.role}).
+            </p>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <label className="field-label">
+                Email
+                <input
+                  type="email"
+                  required
+                  autoComplete="username"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@demo.test"
+                  className="input text-base normal-case tracking-normal"
+                />
+              </label>
+              <label className="field-label">
+                Password
+                <input
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="input text-base normal-case tracking-normal"
+                />
+              </label>
 
-            {error && (
-              <p role="alert" className="rounded bg-red-100 p-2 text-sm text-red-900">
-                {error}
-              </p>
-            )}
+              {error && (
+                <p role="alert" className="alert alert-error">
+                  {error}
+                </p>
+              )}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
-            >
-              {submitting ? "Signing in..." : "Sign in"}
-            </button>
-          </form>
-        )}
+              <button type="submit" disabled={submitting} className="btn btn-primary py-2.5 text-base">
+                {submitting ? "Signing in..." : "Sign in"}
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </main>
   );

@@ -22,7 +22,7 @@ tests (`npm test`); `UI-*` are manual browser checks.
 | 2.3 | Fulfilment records completion | READY → COMPLETED sets `completedAt` | AC-04b |
 | 2.3 | Only an authorised actor may cancel, before preparation | Transition table (manager, PENDING/ACCEPTED) | AUTH, AC-04b, UI-11 |
 | 2.3 | Actor/time history for each transition | `OrderEvent`, History panel | AC-03b (1 row on create), AC-04a, CONC, UI-10 |
-| 2.4 | Queue filtered by status and date; longest waiting highlighted | `GET /api/kitchen/queue`, `/kitchen` | UI-09, UI-10 (manual filters) |
+| 2.4 | Queue filtered by status and date; longest waiting highlighted | `GET /api/kitchen/queue`, `/kitchen` | UI-16 (status filter); UI-18 (date filter) and UI-19 (highlight): **Not tested yet** |
 | 2.4 | Completed count and revenue for a business day, from stored snapshots, documented timezone | `GET /api/reports/daily`, `lib/business-time.ts`, README | AC-04b, UI-15 |
 | 2.4 | Demonstrate price change, duplicate submit, premature Ready, cancelled excluded | Whole flow | AC-01, AC-03a/b, AC-04a, AC-04b |
 

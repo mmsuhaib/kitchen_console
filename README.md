@@ -1,6 +1,6 @@
 # Food Order and Kitchen Fulfilment Console
 
-A working prototype for the SE-08 assessment (`docs/task.md`): a web console where a cashier takes
+A working prototype for the SE-08 assessment brief (not included in this repository): a web console where a cashier takes
 orders, the kitchen prepares them line by line, fulfilment completes them, and a manager maintains
 the menu, cancels orders before preparation, and reads a daily revenue report.
 
@@ -243,7 +243,6 @@ filter, the daily report and the times shown on screen all use this definition.
 
 | Document | Contents |
 |---|---|
-| [docs/task.md](docs/task.md) | The assessment brief |
 | [docs/api.md](docs/api.md) | Every endpoint: role, request and response examples, error codes |
 | [docs/er-diagram.md](docs/er-diagram.md) | Entity relationship diagram |
 | [docs/permission-matrix.md](docs/permission-matrix.md) | Who can do what |

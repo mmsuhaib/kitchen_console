@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import ManagerNav from "@/app/_components/ManagerNav";
+import AppHeader from "@/app/_components/AppHeader";
 
 // ----- Shapes of the data -----
 
@@ -167,134 +168,145 @@ export default function ManagerMenuPage() {
 
   // The item form needs a category; until one is picked, use the first one.
   const selectedCategoryId = itemCategoryId || String(menu?.[0]?.id ?? "");
-  const input = "rounded border border-gray-400 px-2 py-1 text-black";
-  const button = "rounded bg-black px-3 py-1 text-sm text-white disabled:cursor-not-allowed disabled:bg-gray-300";
 
   // ----- Screen -----
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 p-6">
-      <ManagerNav current="/manager/menu" />
-      <h1 className="mb-1 text-2xl font-semibold">Menu</h1>
-      <p className="mb-4 text-sm text-gray-600">
-        Signed in as {user.name}. Price changes apply to new orders only; placed orders keep their price.
-      </p>
-
-      {error && (
-        <p role="alert" className="mb-4 rounded bg-red-100 p-3 text-red-900">
-          {error}
+    <>
+      <AppHeader user={user} nav={<ManagerNav current="/manager/menu" />} />
+      <main className="mx-auto w-full max-w-4xl flex-1 p-6">
+        <h1 className="text-2xl font-semibold text-stone-900">Menu</h1>
+        <p className="mb-5 text-sm text-stone-500">
+          Price changes apply to new orders only; placed orders keep their price.
         </p>
-      )}
-      {notice && <p className="mb-4 rounded bg-green-100 p-3 text-green-900">{notice}</p>}
 
-      <div className="mb-6 grid gap-4 md:grid-cols-2">
-        <form onSubmit={addCategory} className="rounded-lg border border-gray-300 p-4">
-          <h2 className="mb-2 font-semibold">New category</h2>
-          <div className="flex gap-2">
-            <input
-              value={categoryName}
-              onChange={(e) => setCategoryName(e.target.value)}
-              placeholder="e.g. Desserts"
-              required
-              className={`${input} flex-1`}
-            />
-            <button type="submit" disabled={busy} className={button}>
-              Add
-            </button>
-          </div>
-        </form>
+        {error && (
+          <p role="alert" className="alert alert-error mb-4">
+            {error}
+          </p>
+        )}
+        {notice && <p className="alert alert-success mb-4">{notice}</p>}
 
-        <form onSubmit={addItem} className="rounded-lg border border-gray-300 p-4">
-          <h2 className="mb-2 font-semibold">New item</h2>
-          <div className="flex flex-wrap gap-2">
-            <input
-              value={itemName}
-              onChange={(e) => setItemName(e.target.value)}
-              placeholder="Name"
-              required
-              className={`${input} min-w-0 flex-1`}
-            />
-            <input
-              value={itemPrice}
-              onChange={(e) => setItemPrice(e.target.value)}
-              placeholder="Price"
-              inputMode="decimal"
-              required
-              className={`${input} w-24`}
-            />
-            <select
-              value={selectedCategoryId}
-              onChange={(e) => setItemCategoryId(e.target.value)}
-              required
-              className={input}
-            >
-              {menu?.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-            <button type="submit" disabled={busy || !selectedCategoryId} className={button}>
-              Add
-            </button>
-          </div>
-        </form>
-      </div>
+        <div className="mb-8 grid gap-4 md:grid-cols-[1fr_1.6fr]">
+          <form onSubmit={addCategory} className="card p-4">
+            <h2 className="mb-3 font-semibold text-stone-900">New category</h2>
+            <div className="flex gap-2">
+              <input
+                value={categoryName}
+                onChange={(e) => setCategoryName(e.target.value)}
+                placeholder="e.g. Desserts"
+                required
+                className="input min-w-0 flex-1"
+              />
+              <button type="submit" disabled={busy} className="btn btn-primary">
+                Add
+              </button>
+            </div>
+          </form>
 
-      {!menu && !error && <p>Loading menu...</p>}
+          <form onSubmit={addItem} className="card p-4">
+            <h2 className="mb-3 font-semibold text-stone-900">New item</h2>
+            <div className="flex flex-wrap gap-2">
+              <input
+                value={itemName}
+                onChange={(e) => setItemName(e.target.value)}
+                placeholder="Name"
+                required
+                className="input min-w-0 flex-1"
+              />
+              <input
+                value={itemPrice}
+                onChange={(e) => setItemPrice(e.target.value)}
+                placeholder="Price"
+                inputMode="decimal"
+                required
+                className="input w-24"
+              />
+              <select
+                value={selectedCategoryId}
+                onChange={(e) => setItemCategoryId(e.target.value)}
+                required
+                className="input"
+              >
+                {menu?.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+              <button type="submit" disabled={busy || !selectedCategoryId} className="btn btn-primary">
+                Add
+              </button>
+            </div>
+          </form>
+        </div>
 
-      {menu?.map((category) => (
-        <section key={category.id} className="mb-6">
-          <h2 className="mb-2 text-lg font-semibold">{category.name}</h2>
-          {category.items.length === 0 && <p className="text-sm text-gray-500">No items yet.</p>}
-          <ul className="divide-y divide-gray-200 rounded border border-gray-300">
-            {category.items.map((item) => {
-              const draft = priceDrafts[item.id];
-              const changed = draft !== undefined && draft !== item.price;
-              return (
-                <li
-                  key={item.id}
-                  className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 ${
-                    item.available ? "" : "bg-gray-100"
-                  }`}
-                >
-                  <span className={item.available ? "" : "text-gray-500"}>
-                    {item.name}
-                    {!item.available && <span className="ml-2 text-xs">(disabled)</span>}
-                  </span>
-                  <span className="flex items-center gap-2">
-                    <input
-                      value={draft ?? item.price}
-                      onChange={(e) => setPriceDrafts((drafts) => ({ ...drafts, [item.id]: e.target.value }))}
-                      inputMode="decimal"
-                      aria-label={`Price of ${item.name}`}
-                      className={`${input} w-24 text-right`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => savePrice(item)}
-                      disabled={busy || !changed}
-                      className={button}
-                    >
-                      Save
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleAvailable(item)}
-                      disabled={busy}
-                      className={`rounded px-3 py-1 text-sm text-white disabled:bg-gray-300 ${
-                        item.available ? "bg-red-700" : "bg-green-700"
+        {!menu && !error && <p className="text-stone-500">Loading menu...</p>}
+
+        {menu?.map((category) => (
+          <section key={category.id} className="mb-8">
+            <h2 className="mb-3 text-sm font-semibold tracking-wide text-stone-500 uppercase">{category.name}</h2>
+            {category.items.length === 0 && (
+              <p className="rounded-xl border border-dashed border-stone-300 p-4 text-sm text-stone-500">
+                No items yet.
+              </p>
+            )}
+            {category.items.length > 0 && (
+              <ul className="card divide-y divide-stone-100 overflow-hidden">
+                {category.items.map((item) => {
+                  const draft = priceDrafts[item.id];
+                  const changed = draft !== undefined && draft !== item.price;
+                  return (
+                    <li
+                      key={item.id}
+                      className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 ${
+                        item.available ? "" : "bg-stone-50"
                       }`}
                     >
-                      {item.available ? "Disable" : "Enable"}
-                    </button>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-    </main>
+                      <span className="flex items-center gap-2">
+                        <span className={item.available ? "font-medium text-stone-900" : "text-stone-400"}>
+                          {item.name}
+                        </span>
+                        {item.available ? (
+                          <span className="badge bg-emerald-100 text-emerald-800">Available</span>
+                        ) : (
+                          <span className="badge bg-stone-200 text-stone-600">Disabled</span>
+                        )}
+                      </span>
+                      <span className="flex items-center gap-2">
+                        <span className="text-sm text-stone-400">₹</span>
+                        <input
+                          value={draft ?? item.price}
+                          onChange={(e) => setPriceDrafts((drafts) => ({ ...drafts, [item.id]: e.target.value }))}
+                          inputMode="decimal"
+                          aria-label={`Price of ${item.name}`}
+                          className={`input w-24 text-right ${changed ? "border-orange-400 bg-orange-50" : ""}`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => savePrice(item)}
+                          disabled={busy || !changed}
+                          className="btn btn-primary"
+                        >
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleAvailable(item)}
+                          disabled={busy}
+                          className={`btn w-20 ${item.available ? "btn-ghost text-red-600" : "btn-success"}`}
+                        >
+                          {item.available ? "Disable" : "Enable"}
+                        </button>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        ))}
+      </main>
+    </>
   );
 }
