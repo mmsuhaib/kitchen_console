@@ -34,8 +34,10 @@ export default function ManagerReportsPage() {
   const router = useRouter();
 
   const [user, setUser] = useState<CurrentUser | null>(null);
-  // Starts on today's date in the restaurant's timezone, not the computer's.
-  const [date, setDate] = useState(() => businessDateOf(new Date()));
+  // The chosen business day. It is set to today (in the restaurant's timezone, not the
+  // computer's) in the effect below: reading the clock during render is not allowed,
+  // because Next.js also renders this page ahead of time, when "today" is unknown.
+  const [date, setDate] = useState("");
   const [report, setReport] = useState<DailyReport | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -59,6 +61,7 @@ export default function ManagerReportsPage() {
     }
     // localStorage exists only in the browser, so it is read after the first render.
     // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDate(businessDateOf(new Date())); // read the clock only here, in the browser
     setUser(saved);
   }, [router]);
 

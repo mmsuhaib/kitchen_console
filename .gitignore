@@ -54,5 +54,5 @@ next-env.d.ts
 Thumbs.db
 desktop.ini
 
-# private assessment brief (kept locally, never pushed)
-/docs/task.md
+# docs folder: the brief is private, and the other documents are now inside README.md
+/docs/
