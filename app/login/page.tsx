@@ -29,10 +29,17 @@ export default function LoginPage() {
         return;
       }
       setPassword("");
-      // Each role has its own screen. Only the cashier screen exists so far;
-      // other roles still see the "Signed in as" message.
+      // Remember who signed in, so screens know which buttons to show.
+      // This is only for display: the server checks the real role on every request.
+      localStorage.setItem("current-user", JSON.stringify({ name: data.user.name, role: data.user.role }));
+
+      // Each role has its own screen.
       if (data.user.role === "CASHIER") {
         router.replace("/cashier");
+        return;
+      }
+      if (["KITCHEN", "FULFILMENT", "MANAGER"].includes(data.user.role)) {
+        router.replace("/kitchen");
         return;
       }
       setUser(data.user);
