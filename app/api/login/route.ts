@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, createSessionToken(user.id), {
     httpOnly: true, // JavaScript in the browser cannot read it
-    secure: true, // sent only over HTTPS (browsers allow it on http://localhost)
+    secure: process.env.NODE_ENV === "production", // HTTPS only in production
     sameSite: "lax", // not sent on cross-site form posts
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
