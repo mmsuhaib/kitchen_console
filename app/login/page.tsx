@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 
 type LoggedInUser = { id: number; name: string; email: string; role: string };
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -26,8 +28,14 @@ export default function LoginPage() {
         setError(data.error ?? "Login failed");
         return;
       }
-      setUser(data.user);
       setPassword("");
+      // Each role has its own screen. Only the cashier screen exists so far;
+      // other roles still see the "Signed in as" message.
+      if (data.user.role === "CASHIER") {
+        router.replace("/cashier");
+        return;
+      }
+      setUser(data.user);
     } catch {
       setError("Could not reach the server. Try again.");
     } finally {
