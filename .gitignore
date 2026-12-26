@@ -53,3 +53,6 @@ next-env.d.ts
 # Windows
 Thumbs.db
 desktop.ini
+
+# private assessment brief (kept locally, never pushed)
+/docs/task.md
